@@ -200,7 +200,9 @@ PROX
 echo_progress_done "Config installed"
 
 echo_progress_start "Installing fancyindex"
+# Upstream removed the -dark theme folder in Nov 2025. Pin the last long-standing MIT-licensed release.
 git clone https://github.com/Naereen/Nginx-Fancyindex-Theme/ /tmp/fancyindex >> $log 2>&1
+git -C /tmp/fancyindex checkout -q 32d124a0885a7a4409c2dc557c9b1d4bcf836dd5 >> $log 2>&1
 mv /tmp/fancyindex/Nginx-Fancyindex-Theme-dark /srv/fancyindex >> $log 2>&1
 rm -rf /tmp/fancyindex
 

@@ -2,6 +2,9 @@
 # Ombi installer
 # Swizzin gplv3 and all that
 
+#shellcheck source=sources/functions/ombi
+. /etc/swizzin/sources/functions/ombi
+
 function _sources() {
     echo_progress_start "Installing ombi apt sources"
     echo "deb [signed-by=/usr/share/keyrings/ombi-archive-keyring.gpg] https://apt.ombi.app/master jessie main" > /etc/apt/sources.list.d/ombi.list
@@ -11,6 +14,7 @@ function _sources() {
 }
 
 function _install() {
+    _ombi_link_index
     apt_install ombi
 
     mkdir -p /etc/systemd/system/ombi.service.d

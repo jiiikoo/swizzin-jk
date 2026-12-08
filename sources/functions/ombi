@@ -1,0 +1,34 @@
+#!/bin/bash
+
+# Ombi 4.53.10 and later serve the web UI from ClientApp/dist/browser, but the
+# package postinst still runs chown on ClientApp/dist/index.html. That file is
+# not in the package, so dpkg cannot configure ombi.
+# Link the old path to the new file. The chown then follows the link and gives
+# the ombi user the index.html that Ombi rewrites for the base URL.
+# Does nothing if the old path already exists.
+function _ombi_link_index() {
+    local dist=/opt/Ombi/ClientApp/dist
+    if [[ -e $dist/index.html || -L $dist/index.html ]]; then
+        return 0
+    fi
+    mkdir -p "$dist"
+    ln -s browser/index.html "$dist/index.html"
+    echo_log_only "Linked $dist/index.html to browser/index.html"
+}
+
+# Finishes the configuration of an ombi package that the postinst left
+# half-configured. Returns 1 if dpkg still fails.
+function _ombi_fix_postinst() {
+    local status
+    status=$(dpkg-query -W -f='${db:Status-Abbrev}' ombi 2> /dev/null)
+    if [[ $status != "iF"* && $status != "iU"* ]]; then
+        return 0
+    fi
+    echo_progress_start "Fixing the ombi package configuration"
+    _ombi_link_index
+    if ! DEBIAN_FRONTEND=noninteractive dpkg --configure ombi >> "$log" 2>&1; then
+        echo_error "dpkg could not configure ombi. Check $log"
+        return 1
+    fi
+    echo_progress_done "Ombi package configured"
+}

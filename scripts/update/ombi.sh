@@ -42,6 +42,11 @@ CONF
         apt_update
     fi
 
+    # An apt upgrade to Ombi 4.53.10 or later leaves the package half-configured
+    #shellcheck source=sources/functions/ombi
+    . /etc/swizzin/sources/functions/ombi
+    _ombi_fix_postinst
+
     #nagging v3 users to upgrade
     if grep -q turd /etc/apt/sources.list.d/ombi.list; then
         echo_warn "Your ombi install (v3) has reached EOL. Please upgrade it with \`box upgrade ombi\` to v4"

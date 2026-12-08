@@ -64,18 +64,20 @@ function update_nginx() {
     done
 
     if [[ ! -d /srv/fancyindex ]]; then
+        # Upstream removed the -dark theme folder in Nov 2025. Pin the last long-standing MIT-licensed release.
         git clone https://github.com/Naereen/Nginx-Fancyindex-Theme/ /tmp/fancyindex >> $log 2>&1
+        git -C /tmp/fancyindex checkout -q 32d124a0885a7a4409c2dc557c9b1d4bcf836dd5 >> $log 2>&1
         mv /tmp/fancyindex/Nginx-Fancyindex-Theme-dark /srv/fancyindex >> $log 2>&1
         rm -rf /tmp/fancyindex
     fi
 
-    if grep -q -e "-dark" -e "Nginx-Fancyindex" /srv/fancyindex/header.html; then
+    if [[ -f /srv/fancyindex/header.html ]] && grep -q -e "-dark" -e "Nginx-Fancyindex" /srv/fancyindex/header.html; then
         echo_progress_start "Updating fancyindex theme"
         sed -i 's/href="\/[^\/]*/href="\/fancyindex/g' /srv/fancyindex/header.html
         echo_progress_done
     fi
 
-    if grep -q "Nginx-Fancyindex" /srv/fancyindex/footer.html; then
+    if [[ -f /srv/fancyindex/footer.html ]] && grep -q "Nginx-Fancyindex" /srv/fancyindex/footer.html; then
         echo_progress_start "Updating fancyindex footer"
         sed -i 's/src="\/[^\/]*/src="\/fancyindex/g' /srv/fancyindex/footer.html
         echo_progress_done

@@ -12,7 +12,6 @@ function _install() {
         exit 1
     }
     yarn --non-interactive cache clean >> $log 2>&1
-    sudo -u lounge bash -c "thelounge install thelounge-theme-zenburn" >> $log 2>&1
     echo_progress_done
 
     mkdir -p /opt/lounge/.thelounge/
@@ -503,6 +502,11 @@ EOF
 
     chown -R lounge: /opt/lounge
 
+    # thelounge 4.5 and later install packages only when config.js exists
+    echo_progress_start "Installing the zenburn theme"
+    sudo -u lounge bash -c "thelounge install thelounge-theme-zenburn" >> $log 2>&1 || echo_warn "The zenburn theme failed to install. Lounge uses its default theme."
+    echo_progress_done
+
     if [[ -f /install/.nginx.lock ]]; then
         echo_progress_start "Configuring nginx"
         bash /usr/local/bin/swizzin/nginx/lounge.sh
@@ -548,7 +552,8 @@ function _adduser() {
             password=$(cut -d: -f2 < /root/$u.info)
         fi
         crypt=$(node /usr/local/share/.config/yarn/global/node_modules/bcryptjs/bin/bcrypt "${password}")
-        cat > /opt/lounge/.thelounge/users/$u.json << EOU
+        # Write to a temporary file first. Lounge watches the users folder and reads partial files.
+        cat > /opt/lounge/.thelounge/users/.$u.json.tmp << EOU
 {
 	"password": "${crypt}",
 	"log": true,
@@ -557,6 +562,8 @@ function _adduser() {
 	"sessions": {}
 }
 EOU
+        chown lounge: /opt/lounge/.thelounge/users/.$u.json.tmp
+        mv /opt/lounge/.thelounge/users/.$u.json.tmp /opt/lounge/.thelounge/users/$u.json
         echo_progress_done "Added $u to lounge"
     done
     chown -R lounge: /opt/lounge

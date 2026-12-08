@@ -16,6 +16,9 @@ if ! grep -q apt.ombi.app /etc/apt/sources.list.d/ombi.list; then
     echo_progress_done "Backed up to /root/swizzin/backups/ombivx"
 
     apt_update
+    #shellcheck source=sources/functions/ombi
+    . /etc/swizzin/sources/functions/ombi
+    _ombi_link_index
     apt_install ombi
     if [[ -f /install/.nginx.lock ]]; then
         bash /etc/swizzin/scripts/nginx/ombi.sh

@@ -32,9 +32,11 @@ if [[ $(systemctl is-active lounge) == "active" ]]; then
     echo_progress_done
 fi
 
+#shellcheck source=sources/functions/npm
+. /etc/swizzin/sources/functions/npm
+# New thelounge releases need a newer Node.js than old installs have
+npm_update
 if ! command -v yarn > /dev/null 2>&1; then
-    #shellcheck source=sources/functions/npm
-    . /etc/swizzin/sources/functions/npm
     yarn_install
 fi
 
